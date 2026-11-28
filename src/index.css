@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+:root {
+  --royal-blue: #123b8c;
+  --deep-royal: #09265f;
+  --rich-blue: #174da8;
+  --bright-blue: #286bd1;
+  --royal-gradient: linear-gradient(
+    135deg,
+    #09265f 0%,
+    #174da8 55%,
+    #286bd1 100%
+  );
+  --gold-primary: #d6ad45;
+  --gold-champagne: #e8cd83;
+  --gold-soft: #f4e6be;
+  --gold-highlight: #f7d978;
+  --surface-white: #ffffff;
+  --surface-warm: #fcfbf8;
+  --surface-cream: #faf5e9;
+  --surface-light-blue: #eef4fc;
+  --text-dark: #15243b;
+  --text-secondary: #66758a;
+  --border-subtle: #e3e9f2;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--text-dark);
+    background-color: var(--surface-warm);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--gold-primary);
+    outline-offset: 2px;
+  }
+}
+
+.royal-gradient-bg {
+  background: linear-gradient(135deg, #09265f 0%, #174da8 55%, #286bd1 100%);
+}
+
+.royal-deep-bg {
+  background: linear-gradient(160deg, #071d49 0%, #09265f 60%, #123b8c 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.split-line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.split-line-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* ---------- Hero: headline ---------- */
+.font-serif-display {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+}
+
+.hero-headline-gradient {
+  background: linear-gradient(135deg, #f2d675, #c9a227);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bobSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes slideMarquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes mlRing {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  18%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+}
+
+@keyframes mlM {
+  0%,
+  16% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  46%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -12%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(var(--sway, 14px), 55%, 0) rotate(180deg);
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 14px) * -0.6), 110vh, 0)
+      rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Animation utilities ---------- */
+.animate-spin-slow {
+  animation: spinSlow 60s linear infinite;
+}
+
+.animate-bob-slow {
+  animation: bobSlow 5s ease-in-out infinite;
+}
+
+.animate-marquee {
+  animation: slideMarquee 40s linear infinite;
+}
+
+.ml-ring,
+.ml-m {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.mlogo-loop .ml-ring {
+  animation: mlRing 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+.mlogo-loop .ml-m {
+  animation: mlM 7s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+
+/* ---------- Homage: falling petals ---------- */
+.petal {
+  position: absolute;
+  top: 0;
+  display: block;
+  background: linear-gradient(
+    135deg,
+    var(--petal-color, #f4a6b8),
+    rgba(255, 255, 255, 0.55)
+  );
+  border-radius: 80% 0 80% 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: petalFall;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin-slow,
+  .animate-bob-slow,
+  .animate-marquee {
+    animation: none !important;
+  }
+
+  .mlogo-loop .ml-ring,
+  .mlogo-loop .ml-m {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+
+  .petal {
+    display: none;
+  }
+}

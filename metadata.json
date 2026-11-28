@@ -1,0 +1,6 @@
+{
+  "name": "Dr. Mohan's Diabetes Specialities Centre",
+  "description": "World-class diabetes care, advanced diagnostics, research, and 52 specialised centres across India under the guidance of Dr. V. Mohan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
