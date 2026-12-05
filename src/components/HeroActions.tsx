@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { CENTRE_STATES, type DiabetesCentre } from "../data/centres";
 import { CENTRE_COORDS } from "../data/centreCoords";
@@ -43,6 +44,33 @@ export const HeroActions: React.FC = () => {
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<NearestResult | null>(null);
   const [error, setError] = useState("");
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const findRef = useRef<HTMLButtonElement>(null);
+
+  const isOpen = status === "done" && result !== null;
+
+  const closeModal = () => setStatus("idle");
+
+  // Esc to close, lock page scroll, manage focus
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setStatus("idle");
+    };
+    const previousOverflow = document.body.style.overflow;
+    const trigger = findRef.current;
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
 
   const findNearMe = () => {
     if (!("geolocation" in navigator)) {
@@ -102,6 +130,7 @@ export const HeroActions: React.FC = () => {
           Find a Doctor
         </Link>
         <button
+          ref={findRef}
           type="button"
           onClick={findNearMe}
           disabled={status === "locating"}
@@ -134,57 +163,94 @@ export const HeroActions: React.FC = () => {
             </Link>
           </p>
         )}
+      </div>
 
-        {status === "done" && result && (
-          <div className="mt-5 max-w-[560px] overflow-hidden rounded-2xl bg-white text-[#071B4D] shadow-[0_18px_40px_rgba(0,0,0,0.3)]">
-            <iframe
-              title={`Map of ${result.centre.title}`}
-              src={embedUrl}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="h-[220px] w-full border-0"
-            />
-            <div className="p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8A6D0F]">
-                Nearest centre · {Math.round(result.distanceKm)} km away
-              </p>
-              <h3 className="mt-1 text-[19px] font-bold leading-tight">
-                {result.centre.title}
-              </h3>
-              <p className="mt-1.5 whitespace-pre-line text-[13.5px] leading-[1.5] text-[#55607A]">
-                {result.centre.address}
-              </p>
-              {result.distanceKm > 150 && (
-                <p className="mt-2 text-[13px] font-semibold text-[#8A6D0F]">
-                  No centre within 150 km. This is the closest one.
-                </p>
-              )}
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a
-                  href={directionsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#1238A6] px-5 text-[14px] font-bold text-white transition-colors hover:bg-[#09265F]"
+      {isOpen &&
+        result &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4"
+            onClick={closeModal}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="nearest-centre-title"
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-white text-[#071B4D] shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
+            >
+              {/* Header */}
+              <div className="flex shrink-0 items-start justify-between gap-3 bg-[#071B4D] px-5 py-4 text-white">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#E6C65C]">
+                    Nearest centre · {Math.round(result.distanceKm)} km away
+                  </p>
+                  <h3
+                    id="nearest-centre-title"
+                    className="mt-1 text-[19px] font-bold leading-tight text-white"
+                  >
+                    {result.centre.title}
+                  </h3>
+                </div>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Close"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-[18px] font-bold text-white hover:bg-white hover:text-[#071B4D]"
                 >
-                  Get directions
-                </a>
-                <a
-                  href={`tel:${result.centre.phone.split(",")[0].replace(/\s/g, "")}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full border-2 border-[#1238A6] px-5 text-[14px] font-bold text-[#1238A6] transition-colors hover:bg-[#EEF3FF]"
-                >
-                  Call
-                </a>
-                <Link
-                  to="/our-diabetes-centers"
-                  className="inline-flex min-h-[44px] items-center px-2 text-[14px] font-bold text-[#1238A6] hover:underline"
-                >
-                  All locations →
-                </Link>
+                  ✕
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="overflow-y-auto">
+                <iframe
+                  title={`Map of ${result.centre.title}`}
+                  src={embedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="block h-[240px] w-full border-0"
+                />
+
+                <div className="p-5">
+                  <p className="whitespace-pre-line text-[13.5px] leading-[1.5] text-[#55607A]">
+                    {result.centre.address}
+                  </p>
+                  {result.distanceKm > 150 && (
+                    <p className="mt-2 text-[13px] font-semibold text-[#8A6D0F]">
+                      No centre within 150 km. This is the closest one.
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#1238A6] px-5 text-[14px] font-bold text-white transition-colors hover:bg-[#09265F]"
+                    >
+                      Get directions
+                    </a>
+                    <a
+                      href={`tel:${result.centre.phone.split(",")[0].replace(/\s/g, "")}`}
+                      className="inline-flex min-h-[44px] items-center rounded-full border-2 border-[#1238A6] px-5 text-[14px] font-bold text-[#1238A6] transition-colors hover:bg-[#EEF3FF]"
+                    >
+                      Call
+                    </a>
+                    <Link
+                      to="/our-diabetes-centers"
+                      onClick={closeModal}
+                      className="inline-flex min-h-[44px] items-center px-2 text-[14px] font-bold text-[#1238A6] hover:underline"
+                    >
+                      All locations →
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body,
         )}
-      </div>
     </>
   );
 };
